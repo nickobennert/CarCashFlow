@@ -21,6 +21,8 @@ interface LocationResult {
 interface LocationSearchProps {
   value?: string
   onSelect: (location: { address: string; lat: number; lng: number }) => void
+  /** Called when the selected location is cleared or its text is edited */
+  onClear?: () => void
   placeholder?: string
   className?: string
   disabled?: boolean
@@ -31,6 +33,7 @@ interface LocationSearchProps {
 export function LocationSearch({
   value = "",
   onSelect,
+  onClear,
   placeholder = "Adresse suchen...",
   className,
   disabled,
@@ -45,6 +48,9 @@ export function LocationSearch({
   const [showRecentList, setShowRecentList] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const debounceRef = useRef<NodeJS.Timeout | null>(null)
+  // Set when typing cleared the selection, so the resulting value change
+  // doesn't overwrite what the user is typing
+  const skipValueSyncRef = useRef(false)
 
   // Load recent locations on mount
   useEffect(() => {
@@ -104,6 +110,12 @@ export function LocationSearch({
   function handleInputChange(newQuery: string) {
     setQuery(newQuery)
 
+    // Editing the text invalidates the previously selected location
+    if (value && newQuery !== value && onClear) {
+      skipValueSyncRef.current = true
+      onClear()
+    }
+
     if (debounceRef.current) {
       clearTimeout(debounceRef.current)
     }
@@ -159,6 +171,7 @@ export function LocationSearch({
     setResults([])
     setIsOpen(false)
     setShowRecentList(false)
+    onClear?.()
   }
 
   // Handle focus - show recent locations if no query
@@ -186,6 +199,10 @@ export function LocationSearch({
 
   // Update query when value prop changes
   useEffect(() => {
+    if (skipValueSyncRef.current) {
+      skipValueSyncRef.current = false
+      return
+    }
     setQuery(value)
   }, [value])
 

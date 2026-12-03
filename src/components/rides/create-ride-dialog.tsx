@@ -133,6 +133,7 @@ interface SortableRouteItemProps {
   index: number
   isLoading: boolean
   onLocationSelect: (index: number, location: { address: string; lat: number; lng: number }) => void
+  onLocationClear: (index: number) => void
   onRemove: (index: number) => void
   form: ReturnType<typeof useForm<CreateRideFormValues>>
 }
@@ -142,6 +143,7 @@ function SortableRouteItem({
   index,
   isLoading,
   onLocationSelect,
+  onLocationClear,
   onRemove,
   form,
 }: SortableRouteItemProps) {
@@ -197,6 +199,7 @@ function SortableRouteItem({
                 <LocationSearch
                   value={field.address}
                   onSelect={(loc) => onLocationSelect(index, loc)}
+                  onClear={() => onLocationClear(index)}
                   placeholder={
                     field.type === "start"
                       ? "Startadresse (Abgabeort)"
@@ -359,6 +362,14 @@ export function CreateRideDialog({ userId, trigger }: CreateRideDialogProps) {
         update(idx, { ...field, order: idx })
       })
     }, 0)
+  }
+
+  // Reset only the point's values (not the field array entry) so the input
+  // keeps focus; map, distance and matches then drop the stale location
+  function handleLocationClear(index: number) {
+    form.setValue(`route.${index}.address`, "")
+    form.setValue(`route.${index}.lat`, 0)
+    form.setValue(`route.${index}.lng`, 0)
   }
 
   function handleLocationSelect(index: number, location: { address: string; lat: number; lng: number }) {
@@ -582,6 +593,7 @@ export function CreateRideDialog({ userId, trigger }: CreateRideDialogProps) {
                         index={index}
                         isLoading={isLoading}
                         onLocationSelect={handleLocationSelect}
+                        onLocationClear={handleLocationClear}
                         onRemove={removeStop}
                         form={form}
                       />
@@ -651,7 +663,7 @@ export function CreateRideDialog({ userId, trigger }: CreateRideDialogProps) {
                         )}
                       >
                         {field.type === "start" ? "Start" : field.type === "end" ? "Ziel" : `Stopp ${index}`}
-                        {field.address && " ✓"}
+                        {routePoints[index]?.address && " ✓"}
                       </Button>
                     ))}
                   </div>
