@@ -406,6 +406,11 @@ export function RouteWatchManager({ className }: RouteWatchManagerProps) {
                         setLocationLat(loc.lat)
                         setLocationLng(loc.lng)
                       }}
+                      onClear={() => {
+                        setLocationAddress("")
+                        setLocationLat(null)
+                        setLocationLng(null)
+                      }}
                       placeholder="Adresse suchen..."
                     />
                   </div>
@@ -467,6 +472,11 @@ export function RouteWatchManager({ className }: RouteWatchManagerProps) {
                         setStartLat(loc.lat)
                         setStartLng(loc.lng)
                       }}
+                      onClear={() => {
+                        setStartAddress("")
+                        setStartLat(null)
+                        setStartLng(null)
+                      }}
                       placeholder="Startadresse..."
                     />
                   </div>
@@ -478,6 +488,11 @@ export function RouteWatchManager({ className }: RouteWatchManagerProps) {
                         setEndAddress(loc.address)
                         setEndLat(loc.lat)
                         setEndLng(loc.lng)
+                      }}
+                      onClear={() => {
+                        setEndAddress("")
+                        setEndLat(null)
+                        setEndLng(null)
                       }}
                       placeholder="Zieladresse..."
                     />

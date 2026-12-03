@@ -189,6 +189,48 @@ export function RideFilters({ className }: RideFiltersProps) {
     }
   }
 
+  const clearedNearbyParams = {
+    nearby_lat: null,
+    nearby_lng: null,
+    nearby_address: null,
+    nearby_radius: null,
+  }
+
+  const clearedRouteParams = {
+    match_start_lat: null,
+    match_start_lng: null,
+    match_end_lat: null,
+    match_end_lng: null,
+    match_start_address: null,
+    match_end_address: null,
+    match_type: null,
+    match_date: null,
+  }
+
+  // Clearing a location field must stop filtering by the old location
+  function handleNearbyLocationClear() {
+    setNearbyAddress("")
+    setNearbyLat(null)
+    setNearbyLng(null)
+    if (searchParams.get("nearby_lat")) {
+      updateFilters(clearedNearbyParams)
+    }
+  }
+
+  function handleRouteStartClear() {
+    setRouteStart(null)
+    if (searchParams.get("match_start_lat")) {
+      updateFilters(clearedRouteParams)
+    }
+  }
+
+  function handleRouteEndClear() {
+    setRouteEnd(null)
+    if (searchParams.get("match_start_lat")) {
+      updateFilters(clearedRouteParams)
+    }
+  }
+
   function clearNearby() {
     setNearbyMode(false)
     setNearbyLat(null)
@@ -397,6 +439,7 @@ export function RideFilters({ className }: RideFiltersProps) {
               <LocationSearch
                 value={nearbyAddress}
                 onSelect={handleNearbyLocationSelect}
+                onClear={handleNearbyLocationClear}
                 placeholder="Deinen Standort oder Wunschort eingeben..."
                 showRecent={true}
               />
@@ -436,12 +479,14 @@ export function RideFilters({ className }: RideFiltersProps) {
                   <LocationSearch
                     value={routeStart?.address || ""}
                     onSelect={handleRouteStartSelect}
+                    onClear={handleRouteStartClear}
                     placeholder="Von (Startort)..."
                     showRecent={true}
                   />
                   <LocationSearch
                     value={routeEnd?.address || ""}
                     onSelect={handleRouteEndSelect}
+                    onClear={handleRouteEndClear}
                     placeholder="Nach (Zielort)..."
                     showRecent={true}
                   />
