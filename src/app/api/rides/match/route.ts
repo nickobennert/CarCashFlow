@@ -372,7 +372,10 @@ export async function POST(request: NextRequest) {
       query = query.eq("type", searchType)
     }
 
-    // Filter by date if provided (+-3 days)
+    // Never match rides that already took place
+    const today = new Date().toISOString().split("T")[0]
+
+    // Filter by date if provided (+-3 days, but not before today)
     if (departure_date) {
       const date = new Date(departure_date)
       const fromDate = new Date(date)
@@ -380,9 +383,12 @@ export async function POST(request: NextRequest) {
       const toDate = new Date(date)
       toDate.setDate(toDate.getDate() + 3)
 
+      const fromDateStr = fromDate.toISOString().split("T")[0]
       query = query
-        .gte("departure_date", fromDate.toISOString().split("T")[0])
+        .gte("departure_date", fromDateStr > today ? fromDateStr : today)
         .lte("departure_date", toDate.toISOString().split("T")[0])
+    } else {
+      query = query.gte("departure_date", today)
     }
 
     const { data: rides, error } = await query
